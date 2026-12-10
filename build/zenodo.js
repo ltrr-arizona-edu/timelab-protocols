@@ -12,7 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { loadProtocol, buildFiles } = require('./build');
+const { loadProtocol, buildFiles, CONTACT } = require('./build');
 
 const ROOT = path.join(__dirname, '..');
 const AFFILIATION = 'Laboratory of Tree-Ring Research, University of Arizona';
@@ -46,7 +46,7 @@ function metadata(c, tag) {
     description: summaryText
       + `<p>${html(c.subtitle)}. Applies to: ${html(c.appliesTo)}.</p>`
       + `<p><strong>Version ${c.version}:</strong> ${html(changes[2])}</p>`
-      + `<p>TIME Lab, Laboratory of Tree-Ring Research, University of Arizona.</p>`,
+      + `<p>TIME Lab, Laboratory of Tree-Ring Research, University of Arizona. Comments and questions: <a href="mailto:${CONTACT}">${CONTACT}</a></p>`,
     creators: c.authors.map((a) => ({ name: a.name, affiliation: a.affiliation || AFFILIATION, ...(a.orcid ? { orcid: a.orcid } : {}) })),
     keywords: ['radiocarbon', '14C', 'sample pretreatment', 'laboratory protocol', 'TIME Lab', c.protocol],
     license: LICENSE,
@@ -106,7 +106,11 @@ async function main() {
 
   // 2. Build with the DOI printed in the title block, and upload
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'protocol-'));
-  const { files } = await buildFiles(slug, outDir, doi);
+  // Only the PDF is published; the Word file is just the build's intermediate
+  const { files: built } = await buildFiles(slug, outDir, doi);
+  const files = built.filter((f) => f.endsWith('.pdf'));
+  if (files.length === 0) throw new Error('No PDF was built (is LibreOffice installed?)');
+  built.filter((f) => !files.includes(f)).forEach((f) => fs.unlinkSync(f));
   for (const f of files) {
     await api('PUT', `${draft.links.bucket}/${encodeURIComponent(path.basename(f))}`, fs.readFileSync(f), true);
     console.log(`Uploaded ${path.basename(f)}`);

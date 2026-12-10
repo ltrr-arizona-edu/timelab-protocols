@@ -10,7 +10,7 @@ module.exports = {
   protocol: 'BABAB',
   version: '2.0',
   date: '16 February 2026',
-  authors: [{ name: 'Vanover, Gabriella' }, { name: 'Harrel, Shannon' }, { name: 'Wood, Chris', email: 'ctwood@arizona.edu' }],
+  authors: [{ name: 'Vanover, Gabriella' }, { name: 'Harrel, Shannon' }, { name: 'Wood, Chris' }],
   appliesTo: 'Tree rings and other wood samples',
   history: [
     ['2.0', '16 February 2026', 'Current method.'],

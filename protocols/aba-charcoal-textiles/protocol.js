@@ -10,7 +10,7 @@ module.exports = {
   protocol: 'ABA (test tubes)',
   version: '1.0',
   date: '12 February 2026',
-  authors: [{ name: 'Vanover, Gabriella', email: 'gabriellavanover@arizona.edu' }],
+  authors: [{ name: 'Vanover, Gabriella' }],
   appliesTo: 'Charcoal, textiles and other plant material',
   history: [
     ['1.0', '12 February 2026', 'First version.'],

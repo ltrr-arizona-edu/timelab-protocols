@@ -196,6 +196,7 @@ function build(c, doi) {
   if (doi) meta.push(['DOI', `https://doi.org/${doi}`]);
   if (c.basedOn) meta.push(['Based on', c.basedOn]);
   meta.push(['Applies to', c.appliesTo]);
+  meta.push(['Contact', `${CONTACT} (comments and questions)`]);
 
   const body = [
     new Paragraph({ heading: HeadingLevel.TITLE, children: runs(c.title) }),
@@ -244,13 +245,16 @@ function build(c, doi) {
   return Packer.toBuffer(doc);
 }
 
-// "Vanover, Gabriella" -> "Gabriella Vanover", with the email if there is one
+// "Vanover, Gabriella" -> "Gabriella Vanover"
 function authorList(authors) {
   return authors.map((a) => {
     const [last, first] = a.name.split(',').map((x) => x.trim());
-    return (first ? `${first} ${last}` : last) + (a.email ? ` (${a.email})` : '');
+    return first ? `${first} ${last}` : last;
   }).join(', ');
 }
+
+// Where comments and questions about any protocol go (no personal addresses in the documents)
+const CONTACT = 'ltrr-time-lab@arizona.edu';
 
 function loadProtocol(slug) {
   const file = path.join(ROOT, 'protocols', slug, 'protocol.js');
@@ -285,7 +289,7 @@ async function buildFiles(slug, outDir, doi) {
   return { protocol: c, files };
 }
 
-module.exports = { loadProtocol, allSlugs, buildFiles, authorList, baseName };
+module.exports = { loadProtocol, allSlugs, buildFiles, authorList, baseName, CONTACT };
 
 if (require.main === module) {
   (async () => {

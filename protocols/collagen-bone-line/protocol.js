@@ -6,7 +6,7 @@ module.exports = {
   protocol: 'ABA collagen extraction, automated bone line',
   version: '1.0',
   date: '6 April 2026',
-  authors: [{ name: 'Vanover, Gabriella', email: 'gabriellavanover@arizona.edu' }, { name: 'Cheng, Li' }],
+  authors: [{ name: 'Vanover, Gabriella' }, { name: 'Cheng, Li' }],
   appliesTo: 'Bone',
   history: [
     ['1.0', '6 April 2026', 'First version.'],

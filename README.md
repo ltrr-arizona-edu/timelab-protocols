@@ -4,6 +4,8 @@ Laboratory protocols of the TIME Lab (Laboratory of Tree-Ring Research, Universi
 Arizona), with every released version archived on Zenodo under its own DOI so reports can
 cite exactly the method used.
 
+Comments and questions: [ltrr-time-lab@arizona.edu](mailto:ltrr-time-lab@arizona.edu)
+
 | Protocol | Folder |
 |---|---|
 | Acid–Base–Acid (ABA) pretreatment of charcoal and textiles | [`protocols/aba-charcoal-textiles`](protocols/aba-charcoal-textiles/protocol.js) |
@@ -19,7 +21,7 @@ Each protocol has two kinds of DOI, both shown on its Zenodo page and in its Git
   to the method that was used after the protocol is revised;
 - a **concept DOI** that always resolves to the latest version.
 
-Every PDF prints its own version DOI in the title block.
+Each version is published as a PDF, which prints its own version DOI in the title block.
 
 ## How it's organised
 
@@ -56,8 +58,8 @@ git push origin babab-wood-cellulose-v2.1
 ```
 
 The **Release protocol** workflow then reserves a DOI on Zenodo, builds the files with that
-DOI printed in them, publishes them as a new version of the protocol's Zenodo record, makes a
-GitHub release with the same files and DOIs, and records the Zenodo id in `zenodo.json`.
+DOI printed in the PDF, publishes the PDF as a new version of the protocol's Zenodo record,
+makes a GitHub release with the same PDF and DOIs, and records the Zenodo id in `zenodo.json`.
 
 A version can't be changed once it's published on Zenodo: fix mistakes with a new version.
 

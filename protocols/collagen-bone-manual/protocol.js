@@ -6,7 +6,7 @@ module.exports = {
   protocol: 'ABA collagen extraction, manual',
   version: '1.0',
   date: '19 October 2026',
-  authors: [{ name: 'Vanover, Gabriella', email: 'gabriellavanover@arizona.edu' }],
+  authors: [{ name: 'Vanover, Gabriella' }],
   basedOn: 'Mauldin et al. (2013), doi:10.1016/j.jas.2012.09.032',
   appliesTo: 'Bone',
   history: [
