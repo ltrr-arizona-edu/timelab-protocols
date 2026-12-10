@@ -192,11 +192,11 @@ function build(c, doi) {
     ],
   })] });
 
-  const meta = [['Protocol', c.protocol], ['Version', `${c.version} (${c.date})`], ['Authors', authorList(c.authors)]];
+  const meta = [['Protocol', c.protocol], ['Version', c.version], ['Date', c.date], ['Authors', authorList(c.authors)]];
   if (doi) meta.push(['DOI', `https://doi.org/${doi}`]);
   if (c.basedOn) meta.push(['Based on', c.basedOn]);
   meta.push(['Applies to', c.appliesTo]);
-  meta.push(['Contact', `${CONTACT} (comments and questions)`]);
+  meta.push(['Contact', CONTACT]);
 
   const body = [
     new Paragraph({ heading: HeadingLevel.TITLE, children: runs(c.title) }),
