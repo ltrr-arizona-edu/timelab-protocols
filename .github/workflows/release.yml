@@ -1,0 +1,120 @@
+# Publishes a protocol version to Zenodo and makes a GitHub release with its files.
+#
+# Triggered by pushing a tag <slug>-v<version>, e.g. babab-wood-cellulose-v2.1, where the
+# version matches protocols/<slug>/protocol.js. Can also be run by hand (Actions tab) to test
+# against the Zenodo sandbox or to leave an unpublished draft for checking.
+#
+# Needs repository secrets ZENODO_TOKEN (zenodo.org) and ZENODO_SANDBOX_TOKEN
+# (sandbox.zenodo.org). Set the repository variable ZENODO_SANDBOX to "true" to send tag
+# releases to the sandbox while testing.
+name: Release protocol
+
+on:
+  push:
+    tags: ['*-v*']
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: Protocol folder name, e.g. babab-wood-cellulose
+        required: true
+      version:
+        description: Version, matching protocol.js, e.g. 2.0
+        required: true
+      sandbox:
+        description: Use the Zenodo sandbox (test DOIs)
+        type: boolean
+        default: true
+      draft:
+        description: Leave the Zenodo record as an unpublished draft
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: zenodo-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Work out protocol and version
+        id: what
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            tag="${GITHUB_REF_NAME}"
+            slug="${tag%-v*}"
+            version="${tag##*-v}"
+            sandbox="${{ vars.ZENODO_SANDBOX == 'true' }}"
+            draft=false
+          else
+            slug="${{ inputs.slug }}"
+            version="${{ inputs.version }}"
+            tag="${slug}-v${version}"
+            sandbox="${{ inputs.sandbox }}"
+            draft="${{ inputs.draft }}"
+          fi
+          if [ ! -f "protocols/${slug}/protocol.js" ]; then
+            echo "::error::No protocol folder protocols/${slug}"; exit 1
+          fi
+          echo "slug=$slug" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sandbox=$sandbox" >> "$GITHUB_OUTPUT"
+          echo "draft=$draft" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install LibreOffice (for the PDF)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libreoffice-writer fonts-liberation
+
+      - name: Publish to Zenodo
+        id: zenodo
+        env:
+          ZENODO_TOKEN: ${{ steps.what.outputs.sandbox == 'true' && secrets.ZENODO_SANDBOX_TOKEN || secrets.ZENODO_TOKEN }}
+        run: |
+          node build/zenodo.js "${{ steps.what.outputs.slug }}" "${{ steps.what.outputs.version }}" \
+            ${{ steps.what.outputs.sandbox == 'true' && '--sandbox' || '' }} \
+            ${{ steps.what.outputs.draft == 'true' && '--draft' || '' }}
+
+      - name: GitHub release
+        if: steps.what.outputs.draft != 'true' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ steps.what.outputs.tag }}"
+          doi="${{ steps.zenodo.outputs.doi }}"
+          concept="${{ steps.zenodo.outputs.conceptdoi }}"
+          notes="DOI for this version: https://doi.org/${doi}"
+          if [ -n "$concept" ]; then notes="${notes}"$'\n'"DOI for all versions (always resolves to the latest): https://doi.org/${concept}"; fi
+          if [ "${{ steps.what.outputs.sandbox }}" = "true" ]; then notes="${notes}"$'\n\n'"Zenodo sandbox test release: these DOIs are not real."; fi
+          gh release create "$tag" --title "$tag" --notes "$notes" "${{ steps.zenodo.outputs.files_dir }}"/*
+
+      - name: Save the Zenodo record id
+        if: steps.what.outputs.draft != 'true'
+        run: |
+          file="protocols/${{ steps.what.outputs.slug }}/zenodo.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout main
+          git pull --ff-only origin main
+          if ! git diff --quiet -- "$file" || [ -n "$(git ls-files --others -- "$file")" ]; then
+            git add "$file"
+            git commit -m "Record Zenodo id for ${{ steps.what.outputs.tag }}"
+            git push origin main
+          fi

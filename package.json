@@ -1,0 +1,12 @@
+{
+  "name": "timelab-protocols",
+  "private": true,
+  "description": "TIME Lab laboratory protocols: sources, build and Zenodo release scripts",
+  "scripts": {
+    "build": "node build/build.js",
+    "publish-zenodo": "node build/zenodo.js"
+  },
+  "dependencies": {
+    "docx": "^9.5.1"
+  }
+}

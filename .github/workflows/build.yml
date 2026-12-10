@@ -1,0 +1,28 @@
+# Builds every protocol on each push and pull request, so a change can be checked as a PDF
+# before it is released. The files are attached to the run as an artifact.
+name: Build protocols
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install LibreOffice (for the PDFs)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libreoffice-writer fonts-liberation
+      - run: node build/build.js --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: protocols
+          path: dist/
