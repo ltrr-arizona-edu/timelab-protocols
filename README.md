@@ -71,3 +71,9 @@ A version can't be changed once it's published on Zenodo: fix mistakes with a ne
 3. To test, set the repository variable `ZENODO_SANDBOX` to `true`, or run **Release
    protocol** by hand from the Actions tab with "sandbox" and "draft" ticked. Sandbox DOIs
    aren't real. Remove the variable for real releases.
+
+## Licence
+
+The protocols are licensed under [Creative Commons Attribution 4.0 International
+(CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/): they may be shared and adapted
+with credit to the TIME Lab. See [LICENSE](LICENSE).
